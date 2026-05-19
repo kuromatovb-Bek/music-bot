@@ -178,12 +178,29 @@ def format_duration(seconds):
     mins, secs = divmod(int(seconds), 60)
     return f"{mins}:{secs:02d}"
 
+# ✅ YouTube bot detection bypass
+YDL_COMMON = {
+    "extractor_args": {
+        "youtube": {
+            "player_client": ["ios", "web"],
+        }
+    },
+    "http_headers": {
+        "User-Agent": (
+            "Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) "
+            "AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.0 "
+            "Mobile/15E148 Safari/604.1"
+        ),
+    },
+}
+
 def search_music(query, count=10):
     ydl_opts = {
         "quiet": True,
         "no_warnings": True,
         "noplaylist": True,
         "extract_flat": True,
+        **YDL_COMMON,
     }
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
         info = ydl.extract_info(f"ytsearch{count}:{query}", download=False)
@@ -204,6 +221,7 @@ def download_audio(url, tmpdir):
         "noplaylist": True,
         "quiet": True,
         "no_warnings": True,
+        **YDL_COMMON,
     }
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
         info = ydl.extract_info(url, download=True)
@@ -415,6 +433,7 @@ def handle_video_link(message):
                 "outtmpl": os.path.join(tmpdir, "video.%(ext)s"),
                 "noplaylist": True,
                 "quiet": True,
+                **YDL_COMMON,
             }
             with yt_dlp.YoutubeDL(ydl_opts) as ydl:
                 info = ydl.extract_info(url, download=True)
